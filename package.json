@@ -21,7 +21,7 @@
     },
     "devDependencies": {
         "@capacitor/assets": "^4.0.0",
-        "@capacitor/cli": "^8.5.1",
+        "@capacitor/cli": "^9.0.0",
         "@eslint/js": "^10.0.0",
         "@rushstack/eslint-patch": "^1.12.0",
         "@tailwindcss/forms": "^0.5.3",
@@ -52,11 +52,11 @@
         "vue-tsc": "^3.0.0"
     },
     "dependencies": {
-        "@capacitor/android": "^8.5.1",
+        "@capacitor/android": "^9.0.0",
         "@capacitor/app": "^8.1.1",
-        "@capacitor/core": "^8.5.1",
+        "@capacitor/core": "^9.0.0",
         "@capacitor/geolocation": "^8.2.2",
-        "@capacitor/ios": "^8.5.1",
+        "@capacitor/ios": "^9.0.0",
         "@capacitor/preferences": "^8.0.1",
         "@indoorequal/vue-maplibre-gl": "^9.0.1",
         "@tailwindcss/postcss": "^4.1.2",
