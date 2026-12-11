@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { api } from '@/api';
 import CountriesMap from '@/Components/Maps/CountriesMap.vue';
+import ScratchMap from '@/Components/Maps/ScratchMap.vue';
 import { useTitle } from '@shared/composables/useTitle';
 import { onMounted, ref } from 'vue';
 import { useI18n } from 'vue-i18n';
@@ -47,6 +48,9 @@ onMounted(() => {
         </template>
         <div class="card bg-base-100 min-w-full shadow-md">
             <CountriesMap />
+        </div>
+        <div class="card bg-base-100 mt-4 min-w-full shadow-md">
+            <ScratchMap />
         </div>
     </AuthenticatedLayout>
 </template>

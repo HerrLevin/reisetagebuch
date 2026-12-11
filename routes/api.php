@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\CountryController;
 use App\Http\Controllers\Api\CypressController;
 use App\Http\Controllers\Api\FollowController;
+use App\Http\Controllers\Api\H3CellController;
 use App\Http\Controllers\Api\ImprintController;
 use App\Http\Controllers\Api\InviteController;
 use App\Http\Controllers\Api\LikeController;
@@ -35,6 +36,8 @@ Route::get('profile/{username}', [UserController::class, 'show'])->middleware(Re
 
 Route::prefix('statistics')->middleware('auth:api')->group(function () {
     Route::get('countries', [CountryController::class, 'index'])->middleware(ReadScope::Statistics->middleware())->name('statistics.countries');
+    Route::get('h3-cells', [H3CellController::class, 'index'])->middleware(ReadScope::Statistics->middleware())->name('statistics.h3-cells');
+    Route::get('h3-cells/focus', [H3CellController::class, 'focus'])->middleware(ReadScope::Statistics->middleware())->name('statistics.h3-cells.focus');
 });
 
 Route::prefix('users')->group(function () {

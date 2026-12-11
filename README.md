@@ -43,6 +43,12 @@ The iOS and Android apps wrap a standalone Capacitor build of the SPA. See
 [Mobile Apps](https://docs.reisetagebu.ch/dev-setup#mobile-apps-capacitor) in the docs for the build/sync steps
 Currently the apps are not available in the App Store or Play Store, but you can build them yourself using the instructions in the docs.
 
+## License
+
+Reisetagebuch is released into the public domain (see [LICENSE](LICENSE)), except for
+[app/Services/H3.php](app/Services/H3.php), which is derived from [Uber's H3](https://github.com/uber/h3)
+and licensed under the Apache License 2.0 (see [app/Services/H3.LICENSE](app/Services/H3.LICENSE)).
+
 # Documentation
 
 The full documentation can be found at [https://docs.reisetagebu.ch](https://docs.reisetagebu.ch/)

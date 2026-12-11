@@ -1232,6 +1232,18 @@ export interface CountriesDto {
   transitedOnly: string[];
 }
 
+/** H3 cells a user has visited */
+export interface H3CellsDto {
+  /** H3 indexes as hex strings, covered by a waypoint, location post or transport post route */
+  cells: string[];
+}
+
+/** Region a user has visited most */
+export interface H3FocusDto {
+  /** Resolution 4 H3 index (hex) containing the most visited cells, null if nothing was visited yet */
+  cell: string | null;
+}
+
 export interface InviteDto {
   /** The unique identifier of the invite code */
   id: string;
@@ -2703,6 +2715,57 @@ export class Api<
     getCountriesForUser: (params: RequestParams = {}) =>
       this.request<CountriesDto, any>({
         path: `/statistics/countries`,
+        method: "GET",
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Return the H3 cells the user has visited, grouped to the given resolution, for a scratch-off map
+     *
+     * @tags Statistics
+     * @name GetH3CellsForUser
+     * @summary User visited H3 cells
+     * @request GET:/statistics/h3-cells
+     * @secure
+     */
+    getH3CellsForUser: (
+      query?: {
+        /**
+         * Resolution (0-10) to group the visited cells to
+         * @default 10
+         */
+        resolution?: number;
+        /**
+         * Only return cells inside these H3 cells (hex), e.g. the ones covering the map viewport
+         * @maxItems 500
+         */
+        within?: string[];
+      },
+      params: RequestParams = {},
+    ) =>
+      this.request<H3CellsDto, any>({
+        path: `/statistics/h3-cells`,
+        method: "GET",
+        query: query,
+        secure: true,
+        format: "json",
+        ...params,
+      }),
+
+    /**
+     * @description Return the region the user has visited most, to center the scratch-off map on
+     *
+     * @tags Statistics
+     * @name GetH3FocusForUser
+     * @summary User scratch-off map focus
+     * @request GET:/statistics/h3-cells/focus
+     * @secure
+     */
+    getH3FocusForUser: (params: RequestParams = {}) =>
+      this.request<H3FocusDto, any>({
+        path: `/statistics/h3-cells/focus`,
         method: "GET",
         secure: true,
         format: "json",

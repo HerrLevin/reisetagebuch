@@ -10,6 +10,7 @@ use App\Models\TransportTrip;
 use App\Models\TransportTripStop;
 use App\Models\User;
 use App\Repositories\CountryRepository;
+use App\Repositories\H3CellRepository;
 use App\Repositories\PostRepository;
 use App\Repositories\TransportTripRepository;
 use App\Repositories\UserStatisticsRepository;
@@ -17,6 +18,7 @@ use Clickbar\Magellan\Data\Geometries\LineString;
 use Clickbar\Magellan\Data\Geometries\Point;
 use Database\Factories\CountryFactory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class CalculateTransportStatsControllerTest extends TestCase
@@ -64,9 +66,12 @@ class CalculateTransportStatsControllerTest extends TestCase
             app(TransportTripRepository::class),
             app(UserStatisticsRepository::class),
             app(CountryRepository::class),
+            app(H3CellRepository::class),
         )->calculateStatsForPost($post->id, countryCalculation: true);
 
         $this->assertSame(['ZZ'], $post->transportPost->fresh()->transited_country_codes);
+        // ~1100 km of route at ~130 m per resolution 10 cell
+        $this->assertGreaterThan(8000, DB::scalar('SELECT cardinality(cells) FROM post_h3_cells WHERE post_id = ?', [$post->id]));
     }
 
     public function test_stores_no_transited_countries_for_airplane_mode_even_if_route_crosses_one(): void
@@ -88,6 +93,7 @@ class CalculateTransportStatsControllerTest extends TestCase
             app(TransportTripRepository::class),
             app(UserStatisticsRepository::class),
             app(CountryRepository::class),
+            app(H3CellRepository::class),
         )->calculateStatsForPost($post->id);
 
         $this->assertSame([], $post->transportPost->fresh()->transited_country_codes);

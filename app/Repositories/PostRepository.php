@@ -21,6 +21,7 @@ use App\Models\TransportPost as TransportPostModel;
 use App\Models\TransportTrip;
 use App\Models\TransportTripStop;
 use App\Models\User;
+use App\Services\H3;
 use App\Services\PostVisibilityPolicy;
 use Carbon\Carbon;
 use Clickbar\Magellan\Data\Geometries\LineString;
@@ -45,6 +46,8 @@ class PostRepository
 
     private PostVisibilityPolicy $postVisibilityPolicy;
 
+    private H3CellRepository $h3CellRepository;
+
     public function __construct(
         ?PostHydrator $postHydrator = null,
         ?HashTagRepository $hashTagRepository = null,
@@ -53,6 +56,7 @@ class PostRepository
         ?CountryRepository $countryRepository = null,
         ?TransportPostStopoverLogRepository $transportPostStopoverLogRepository = null,
         ?PostVisibilityPolicy $postVisibilityPolicy = null,
+        ?H3CellRepository $h3CellRepository = null,
     ) {
         $this->postHydrator = $postHydrator ?? new PostHydrator;
         $this->hashTagRepository = $hashTagRepository ?? new HashTagRepository;
@@ -61,6 +65,7 @@ class PostRepository
         $this->countryRepository = $countryRepository ?? new CountryRepository;
         $this->transportPostStopoverLogRepository = $transportPostStopoverLogRepository ?? new TransportPostStopoverLogRepository;
         $this->postVisibilityPolicy = $postVisibilityPolicy ?? new PostVisibilityPolicy;
+        $this->h3CellRepository = $h3CellRepository ?? new H3CellRepository;
     }
 
     public function storeLocation(
@@ -89,6 +94,9 @@ class PostRepository
             $post->locationPost()->create([
                 'location_id' => $location->id,
                 'visited_at' => $visitedAt?->toIso8601ZuluString(),
+            ]);
+            $this->h3CellRepository->setPostCells($post->id, [
+                H3::latLngToCell($location->location->getLatitude(), $location->location->getLongitude()),
             ]);
 
             if (! empty($hashTagIds)) {
