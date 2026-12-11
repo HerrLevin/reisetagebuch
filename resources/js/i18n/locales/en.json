@@ -323,7 +323,13 @@
         "device_settings": {
             "title": "Device Settings",
             "description": "These settings are per-device and will be different on each of your devices.",
-            "track_location_history": "Enable location history tracking"
+            "track_location_history": "Enable location history tracking",
+            "background_mode": "Record location in the background",
+            "background_off": "Off",
+            "background_significant": "Low power: on larger moves (~500 m)",
+            "background_balanced": "Balanced: about every 5 minutes / 100 m",
+            "background_precise": "Precise: about every minute / 50 m (high battery usage)",
+            "background_hint": "Requires \"Always\" location access. On Android, \"Balanced\" and \"Precise\" show a persistent notification."
         },
         "password": {
             "title": "Update Password",

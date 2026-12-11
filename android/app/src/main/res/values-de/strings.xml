@@ -1,0 +1,5 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="background_location_channel">Standort im Hintergrund</string>
+    <string name="background_location_notification">Standortverlauf wird aufgezeichnet</string>
+</resources>
