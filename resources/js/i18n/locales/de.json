@@ -321,7 +321,13 @@
         "device_settings": {
             "title": "Geräteeinstellungen",
             "description": "Diese Einstellungen sind gerätespezifisch und unterscheiden sich auf jedem deiner Geräte.",
-            "track_location_history": "Standortverlaufsverfolgung aktivieren"
+            "track_location_history": "Standortverlaufsverfolgung aktivieren",
+            "background_mode": "Standort im Hintergrund aufzeichnen",
+            "background_off": "Aus",
+            "background_significant": "Sparsam: bei größeren Ortswechseln (~500 m)",
+            "background_balanced": "Ausgewogen: etwa alle 5 Minuten / 100 m",
+            "background_precise": "Genau: etwa jede Minute / 50 m (hoher Akkuverbrauch)",
+            "background_hint": "Benötigt Standortzugriff „Immer“. Unter Android zeigen „Ausgewogen“ und „Genau“ eine dauerhafte Benachrichtigung."
         },
         "password": {
             "title": "Passwort aktualisieren",

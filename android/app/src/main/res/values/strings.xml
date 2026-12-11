@@ -4,4 +4,6 @@
     <string name="title_activity_main">Reisetagebuch</string>
     <string name="package_name">ch.reisetagebu.beta</string>
     <string name="custom_url_scheme">ch.reisetagebu.beta</string>
+    <string name="background_location_channel">Background location</string>
+    <string name="background_location_notification">Recording location history</string>
 </resources>

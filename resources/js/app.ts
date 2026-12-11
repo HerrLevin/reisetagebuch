@@ -6,6 +6,7 @@ import App from '@/App.vue';
 import i18n from '@/i18n';
 import router from '@/router';
 import { initBackButtonHandler } from '@/Services/BackButton';
+import { initBackgroundLocation } from '@/Services/BackgroundLocation';
 import { getServerUrl, isNative } from '@/Services/ServerConfig';
 import { useAuthStore } from '@/stores/auth';
 import { useHttpErrorStore } from '@/stores/httpError';
@@ -34,6 +35,7 @@ app.use(i18n);
 // Initialize auth (restore token from persisted state to axios headers)
 const authStore = useAuthStore();
 authStore.initializeAuth();
+initBackgroundLocation();
 
 // Set up navigation guard after pinia is available
 const httpErrorStore = useHttpErrorStore();

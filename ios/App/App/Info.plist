@@ -39,6 +39,10 @@
 	<string>Reisetagebuch provides you with a location history, if you so desire.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Reisetagebuch uses your location to show nearby places and create location-based posts.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>location</string>
+	</array>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

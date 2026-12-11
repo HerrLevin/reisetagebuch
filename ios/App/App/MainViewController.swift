@@ -10,6 +10,7 @@ class MainViewController: CAPBridgeViewController {
         super.capacitorDidLoad()
         webView?.allowsBackForwardNavigationGestures = true
         bridge?.registerPluginInstance(WebAuthPlugin())
+        bridge?.registerPluginInstance(BackgroundLocationPlugin())
     }
 }
 
