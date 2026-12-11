@@ -8,7 +8,7 @@ COPY . .
 RUN composer install --no-dev --optimize-autoloader --ignore-platform-req=ext-gd --ignore-platform-req=ext-pcntl
 
 # Stage 2: Build frontend assets (Node is only needed at build time)
-FROM node:25-slim AS assets
+FROM node:26-slim AS assets
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
