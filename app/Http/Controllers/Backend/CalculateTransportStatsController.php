@@ -8,11 +8,14 @@ use App\Enums\TransportMode;
 use App\Http\Controllers\Controller;
 use App\Models\Post;
 use App\Repositories\CountryRepository;
+use App\Repositories\H3CellRepository;
 use App\Repositories\PostRepository;
 use App\Repositories\TransportTripRepository;
 use App\Repositories\UserStatisticsRepository;
+use App\Services\H3;
 use Carbon\Carbon;
 use Clickbar\Magellan\Data\Geometries\LineString;
+use Clickbar\Magellan\Data\Geometries\Point;
 use Illuminate\Support\Facades\Log;
 use Location\Coordinate;
 use Location\Distance\Vincenty;
@@ -26,6 +29,7 @@ class CalculateTransportStatsController extends Controller
         private readonly TransportTripRepository $transportTripRepository,
         private readonly UserStatisticsRepository $statisticsRepository,
         private readonly CountryRepository $countryRepository,
+        private readonly H3CellRepository $h3CellRepository,
     ) {}
 
     private function getPost(string $transportPostId): ?Post
@@ -54,7 +58,12 @@ class CalculateTransportStatsController extends Controller
         }
 
         $duration = $this->calculateDuration($post);
-        $transitedCountryCodes = $countryCalculation ? $this->calculateTransitedCountryCodes($post) : [];
+        $transitedCountryCodes = [];
+        if ($countryCalculation) {
+            $lineString = $this->groundLineString($post);
+            $transitedCountryCodes = $lineString ? $this->countryRepository->getCountriesAlongLine($lineString) : [];
+            $this->h3CellRepository->setPostCells($post->id, $this->calculateH3Cells($post, $lineString));
+        }
 
         $originalDistance = $post->transportPost->distance;
         $originalDuration = $post->transportPost->duration;
@@ -63,22 +72,37 @@ class CalculateTransportStatsController extends Controller
         $this->statisticsRepository->updateTransportPostStats($post->user_id, $distance, $duration, $originalDistance, $originalDuration);
     }
 
-    /**
-     * @return string[]
-     */
-    private function calculateTransitedCountryCodes(Post $post): array
+    /** The travelled route on the ground; null for flights, which don't transit anything they fly over. */
+    private function groundLineString(Post $post): ?LineString
     {
         $mode = $post->transportPost->transportTrip?->mode;
         if ($mode !== null && TransportMode::tryFrom($mode) === TransportMode::AIRPLANE) {
-            return [];
+            return null;
         }
 
         $lineString = $post->transportPost->user_geometry ?? $this->buildLineStringForPost($post);
         if ($lineString === null || count($lineString->getPoints()) < 2) {
-            return [];
+            return null;
         }
 
-        return $this->countryRepository->getCountriesAlongLine($lineString);
+        return $lineString;
+    }
+
+    /** @return int[] */
+    private function calculateH3Cells(Post $post, ?LineString $lineString): array
+    {
+        $cells = H3::cellsAlongLine(array_map(
+            fn (Point $point) => [$point->getLatitude(), $point->getLongitude()],
+            $lineString?->getPoints() ?? []
+        ));
+
+        foreach ([$post->transportPost->originStop, $post->transportPost->destinationStop] as $stop) {
+            if ($point = $stop?->location?->location) {
+                $cells[] = H3::latLngToCell($point->getLatitude(), $point->getLongitude());
+            }
+        }
+
+        return array_values(array_unique($cells));
     }
 
     private function buildLineStringForPost(Post $post): ?LineString

@@ -1094,6 +1094,89 @@
                 ]
             }
         },
+        "/statistics/h3-cells": {
+            "get": {
+                "tags": [
+                    "Statistics"
+                ],
+                "summary": "User visited H3 cells",
+                "description": "Return the H3 cells the user has visited, grouped to the given resolution, for a scratch-off map",
+                "operationId": "getH3CellsForUser",
+                "parameters": [
+                    {
+                        "name": "resolution",
+                        "in": "query",
+                        "description": "Resolution (0-10) to group the visited cells to",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 10
+                        }
+                    },
+                    {
+                        "name": "within",
+                        "in": "query",
+                        "description": "Only return cells inside these H3 cells (hex), e.g. the ones covering the map viewport",
+                        "required": false,
+                        "schema": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            },
+                            "maxItems": 500
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/H3CellsDto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "passport": [
+                            "read:statistics"
+                        ]
+                    }
+                ]
+            }
+        },
+        "/statistics/h3-cells/focus": {
+            "get": {
+                "tags": [
+                    "Statistics"
+                ],
+                "summary": "User scratch-off map focus",
+                "description": "Return the region the user has visited most, to center the scratch-off map on",
+                "operationId": "getH3FocusForUser",
+                "responses": {
+                    "200": {
+                        "description": "successful operation",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/H3FocusDto"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "passport": [
+                            "read:statistics"
+                        ]
+                    }
+                ]
+            }
+        },
         "/app/imprint": {
             "get": {
                 "tags": [
@@ -5994,9 +6077,15 @@
                                 "oneOf": [
                                     {
                                         "$ref": "#/components/schemas/TravelRole"
+                                    },
+                                    {
+                                        "type": "object",
+                                        "nullable": true,
+                                        "enum": [
+                                            null
+                                        ]
                                     }
-                                ],
-                                "nullable": true
+                                ]
                             },
                             "metaTripId": {
                                 "type": "string",
@@ -6101,6 +6190,36 @@
                         "items": {
                             "type": "string"
                         }
+                    }
+                },
+                "type": "object"
+            },
+            "H3CellsDto": {
+                "description": "H3 cells a user has visited",
+                "required": [
+                    "cells"
+                ],
+                "properties": {
+                    "cells": {
+                        "description": "H3 indexes as hex strings, covered by a waypoint, location post or transport post route",
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "H3FocusDto": {
+                "description": "Region a user has visited most",
+                "required": [
+                    "cell"
+                ],
+                "properties": {
+                    "cell": {
+                        "description": "Resolution 4 H3 index (hex) containing the most visited cells, null if nothing was visited yet",
+                        "type": "string",
+                        "nullable": true
                     }
                 },
                 "type": "object"
@@ -6388,9 +6507,15 @@
                                 "oneOf": [
                                     {
                                         "$ref": "#/components/schemas/TravelReason"
+                                    },
+                                    {
+                                        "type": "object",
+                                        "nullable": true,
+                                        "enum": [
+                                            null
+                                        ]
                                     }
                                 ],
-                                "nullable": true,
                                 "description": "Reason for travel associated with the location post"
                             },
                             "visitedAt": {
@@ -6448,9 +6573,15 @@
                                 "oneOf": [
                                     {
                                         "$ref": "#/components/schemas/TravelReason"
+                                    },
+                                    {
+                                        "type": "object",
+                                        "nullable": true,
+                                        "enum": [
+                                            null
+                                        ]
                                     }
                                 ],
-                                "nullable": true,
                                 "description": "Reason for travel associated with the transport post"
                             },
                             "distance": {

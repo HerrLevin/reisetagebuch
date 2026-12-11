@@ -11,6 +11,7 @@ use App\Models\LocationPost;
 use App\Models\RequestLocation;
 use App\Models\TimestampedUserWaypoint;
 use App\Models\TransportPost;
+use App\Services\H3;
 use App\Services\OsmNameService;
 use Carbon\Carbon;
 use Clickbar\Magellan\Data\Geometries\Point;
@@ -542,6 +543,11 @@ class LocationRepository
         $waypoint->user_id = $userId;
         $waypoint->location = $point;
         $waypoint->save();
+
+        DB::table('waypoint_h3_cells')->insertOrIgnore([
+            'user_id' => $userId,
+            'cell' => H3::latLngToCell($point->getLatitude(), $point->getLongitude()),
+        ]);
     }
 
     public function searchNearby(Point $position, ?string $search, int $radius): Collection|SupportCollection
