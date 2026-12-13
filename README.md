@@ -1,16 +1,18 @@
 
 > [!WARNING]  
-> This project is currently for my personal enjoyment and is not intended for production use.
+> This project is mainly for my personal enjoyment.
 > It is a work in progress and may contain bugs or incomplete features.
 > Contributions in the form of issues are welcome but please refrain from submitting pull requests at this time.
+> 
+> Please check out the [activitypub extensions documentation](https://github.com/HerrLevin/rtb-activitypub-extension) for details on the federation format and how to implement it in your own project.
 > 
 > Thanks! :)
 
 ## About Reisetagebuch
 
-Reisetagebuch is a travel diary application built with Laravel.
+Reisetagebuch is a travel diary application built with Laravel and [docker](https://hub.docker.com/r/herrlevin/reisetagebuch).
 It allows users to document their travels, share experiences, and connect with fellow travelers.
-The application is designed to be self hosted, providing users with full control over their data and privacy.
+The application is designed to be self-hosted, providing users with full control over their data and privacy.
 
 It's a crossover between [Träwelling](https://github.com/traewelling/traewelling) and [Swarm](https://swarmapp.com/).
 
