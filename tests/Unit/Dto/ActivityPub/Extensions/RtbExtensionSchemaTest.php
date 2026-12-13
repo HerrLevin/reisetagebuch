@@ -16,18 +16,26 @@ use Opis\JsonSchema\Validator;
 use Tests\TestCase;
 
 /**
- * Validates the resources/schemas/activitypub/rtb-extension.v1.schema.json JSON Schema
+ * Validates the rtb-extension.v1 JSON Schema from HerrLevin/rtb-activitypub-extension
  * against both real Rtb* DTO output and deliberately malformed payloads, so the schema
  * is kept in sync with App\Dto\ActivityPub\Extensions\RtbExtensionFactory and friends
  * instead of silently drifting from the actual wire format.
  */
 class RtbExtensionSchemaTest extends TestCase
 {
+    // Pinned to a spec release, so spec changes on main don't break this suite unannounced.
+    private const SCHEMA_URL = 'https://raw.githubusercontent.com/HerrLevin/rtb-activitypub-extension/v1.0.0/schema/rtb-extension.v1.schema.json';
+
+    private static ?string $schemaJson = null;
+
+    private function schemaJson(): string
+    {
+        return self::$schemaJson ??= file_get_contents(self::SCHEMA_URL);
+    }
+
     private function schema(): object
     {
-        $path = base_path('resources/schemas/activitypub/rtb-extension.v1.schema.json');
-
-        return json_decode(file_get_contents($path));
+        return json_decode($this->schemaJson());
     }
 
     private function validate(array $data): bool
@@ -104,9 +112,7 @@ class RtbExtensionSchemaTest extends TestCase
 
     public function test_schema_file_is_valid_json(): void
     {
-        $path = base_path('resources/schemas/activitypub/rtb-extension.v1.schema.json');
-
-        json_decode(file_get_contents($path), flags: JSON_THROW_ON_ERROR);
+        json_decode($this->schemaJson(), flags: JSON_THROW_ON_ERROR);
 
         $this->addToAssertionCount(1);
     }
@@ -234,11 +240,13 @@ class RtbExtensionSchemaTest extends TestCase
         $this->assertFalse($this->validate($data));
     }
 
-    public function test_rejects_unexpected_additional_property(): void
+    public function test_accepts_unknown_additional_properties(): void
     {
-        $data = $this->locationExtension()->toArray();
-        $data['unexpected'] = 'nope';
+        // Newer senders may add optional fields within the same rtbVersion.
+        $data = $this->transportExtension()->toArray();
+        $data['unexpected'] = 'fine';
+        $data['transport']['trip']['unexpected'] = 'fine';
 
-        $this->assertFalse($this->validate($data));
+        $this->assertTrue($this->validate($data));
     }
 }
